@@ -3,4 +3,4 @@
 Hmmm how to start this wiki, and make get some structure in the wiki.
 This is the 'landing' page.
 
-to start here is the CoreOS journey log: 
+* [the CoreOS journey log](https://github.com/profOnno/coreos_playground/wiki/CoreOS-log)
