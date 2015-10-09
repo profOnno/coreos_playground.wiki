@@ -41,3 +41,5 @@ apt-get update
 apt-get install tmux
 ```
 
+And on to [study tmux](https://danielmiessler.com/study/tmux/)
+
