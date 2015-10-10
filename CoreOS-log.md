@@ -72,3 +72,111 @@ CONTAINER ID        IMAGE               COMMAND                CREATED          
 25fad4028247        alpine              "/bin/sh -c 'while t   4 minutes ago       Up 2 minutes        0.0.0.0:80->8080/tcp     http80              
 6b6ca6647e02        busybox             "/bin/sh -c 'while t   14 minutes ago      Up 14 minutes                                busybox1 
 ```
+```
+docker run -ti --rm --net host --cap-add NET_ADMIN --privileged profonno/shorewall start
+```
+Its the same as the [jess/shorewall](https://hub.docker.com/r/jess/shorewall/) docker image.
+
+Now it doesn't work anymore ):
+```
+Error response from daemon: Cannot start container http80: iptables failed: iptables --wait -t nat -A DOCKER -p tcp -d 0/0 --dport 80 -j DNAT --to-destination 172.17.0.7:8080 ! -i docker0: iptables: No chain/target/match by that name.
+ (exit status 1)
+Error: failed to start containers: [http80]
+```
+checking the tables...
+```
+Chain INPUT (policy DROP)
+target     prot opt source               destination         
+~comb0     all  --  anywhere             anywhere            
+ACCEPT     all  --  anywhere             anywhere            
+dynamic    all  --  anywhere             anywhere             ctstate INVALID,NEW,UNTRACKED
+ACCEPT     all  --  anywhere             anywhere             ctstate RELATED,ESTABLISHED
+ACCEPT     udp  --  anywhere             anywhere             udp dpts:bootps:bootpc
+tcpflags   tcp  --  anywhere             anywhere            
+DROP       tcp  --  anywhere             anywhere             ctstate INVALID
+Drop       all  --  anywhere             anywhere            
+DROP       all  --  anywhere             anywhere            
+
+Chain FORWARD (policy DROP)
+target     prot opt source               destination         
+~comb0     all  --  anywhere             anywhere            
+dynamic    all  --  anywhere             anywhere             ctstate INVALID,NEW,UNTRACKED
+ACCEPT     all  --  anywhere             anywhere             ctstate RELATED,ESTABLISHED
+tcpflags   tcp  --  anywhere             anywhere            
+net-dock   all  --  anywhere             anywhere            
+
+Chain OUTPUT (policy ACCEPT)
+target     prot opt source               destination         
+
+Chain Drop (2 references)
+target     prot opt source               destination         
+           all  --  anywhere             anywhere            
+DROP       all  --  anywhere             anywhere             ADDRTYPE match dst-type BROADCAST
+DROP       all  --  anywhere             anywhere             ADDRTYPE match dst-type MULTICAST
+DROP       all  --  anywhere             anywhere             ADDRTYPE match dst-type ANYCAST
+ACCEPT     icmp --  anywhere             anywhere             icmp fragmentation-needed /* Needed ICMP types */
+ACCEPT     icmp --  anywhere             anywhere             icmp time-exceeded /* Needed ICMP types */
+DROP       all  --  anywhere             anywhere             ctstate INVALID
+DROP       udp  --  anywhere             anywhere             multiport dports epmap,microsoft-ds /* SMB */
+DROP       udp  --  anywhere             anywhere             udp dpts:netbios-ns:netbios-ssn /* SMB */
+DROP       udp  --  anywhere             anywhere             udp spt:netbios-ns dpts:1024:65535 /* SMB */
+DROP       tcp  --  anywhere             anywhere             multiport dports epmap,netbios-ssn,microsoft-ds /* SMB */
+DROP       udp  --  anywhere             anywhere             udp dpt:1900 /* UPnP */
+DROP       tcp  --  anywhere             anywhere             tcp flags:!FIN,SYN,RST,ACK/SYN
+DROP       udp  --  anywhere             anywhere             udp spt:domain /* Late DNS Replies */
+
+Chain dynamic (3 references)
+target     prot opt source               destination         
+
+Chain logdrop (0 references)
+target     prot opt source               destination         
+DROP       all  --  anywhere             anywhere            
+
+Chain logflags (5 references)
+target     prot opt source               destination         
+LOG        all  --  anywhere             anywhere             LOG level info ip-options prefix "Shorewall:logflags:DROP:"
+DROP       all  --  anywhere             anywhere            
+
+Chain logreject (0 references)
+target     prot opt source               destination         
+DROP       all  --  anywhere             anywhere             ADDRTYPE match src-type BROADCAST
+DROP       all  --  base-address.mcast.net/4  anywhere            
+DROP       igmp --  anywhere             anywhere            
+REJECT     tcp  --  anywhere             anywhere             reject-with tcp-reset
+REJECT     udp  --  anywhere             anywhere             reject-with icmp-port-unreachable
+REJECT     icmp --  anywhere             anywhere             reject-with icmp-host-unreachable
+REJECT     all  --  anywhere             anywhere             reject-with icmp-host-prohibited
+
+Chain net-dock (1 references)
+target     prot opt source               destination         
+DROP       tcp  --  anywhere             anywhere             ctstate INVALID
+DROP       udp  --  anywhere             anywhere             ctstate INVALID
+Drop       all  --  anywhere             anywhere            
+DROP       all  --  anywhere             anywhere            
+
+Chain sha-lh-512c1810edbfb9feb972 (0 references)
+target     prot opt source               destination         
+
+Chain sha-rh-b6730feb0cfb0de4b2ee (0 references)
+target     prot opt source               destination         
+
+Chain shorewall (0 references)
+target     prot opt source               destination         
+           all  --  anywhere             anywhere             recent: SET name: %CURRENTTIME side: source mask: 255.255.255.255
+
+Chain tcpflags (3 references)
+target     prot opt source               destination         
+logflags   tcp  --  anywhere             anywhere            [goto]  tcp flags:FIN,SYN,RST,PSH,ACK,URG/FIN,PSH,URG
+logflags   tcp  --  anywhere             anywhere            [goto]  tcp flags:FIN,SYN,RST,PSH,ACK,URG/NONE
+logflags   tcp  --  anywhere             anywhere            [goto]  tcp flags:SYN,RST/SYN,RST
+logflags   tcp  --  anywhere             anywhere            [goto]  tcp flags:FIN,SYN/FIN,SYN
+logflags   tcp  --  anywhere             anywhere            [goto]  tcp spt:0 flags:FIN,SYN,RST,ACK/SYN
+
+Chain ~comb0 (2 references)
+target     prot opt source               destination         
+dynamic    all  --  anywhere             anywhere             ctstate INVALID,NEW,UNTRACKED
+ACCEPT     all  --  anywhere             anywhere             ctstate RELATED,ESTABLISHED
+tcpflags   tcp  --  anywhere             anywhere            
+ACCEPT     all  --  anywhere             anywhere         
+```
+
