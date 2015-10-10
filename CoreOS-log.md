@@ -179,4 +179,4 @@ ACCEPT     all  --  anywhere             anywhere             ctstate RELATED,ES
 tcpflags   tcp  --  anywhere             anywhere            
 ACCEPT     all  --  anywhere             anywhere         
 ```
-
+hmmm... `sudo iptables -t nat -N DOCKER` adds the target. I can start the container but it doesn't work cause I need to setup the shorewall to accept ports.
