@@ -43,3 +43,32 @@ apt-get install tmux
 
 And on to [study tmux](https://danielmiessler.com/study/tmux/)
 
+## 10 okt
+Iptables after running 2 containers with ports 80->8080 and 8000->8080
+```
+Chain INPUT (policy ACCEPT)
+target     prot opt source               destination         
+
+Chain FORWARD (policy ACCEPT)
+target     prot opt source               destination         
+DOCKER     all  --  anywhere             anywhere            
+ACCEPT     all  --  anywhere             anywhere             ctstate RELATED,ESTABLISHED
+ACCEPT     all  --  anywhere             anywhere            
+ACCEPT     all  --  anywhere             anywhere            
+
+Chain OUTPUT (policy ACCEPT)
+target     prot opt source               destination         
+
+Chain DOCKER (1 references) 
+target     prot opt source               destination         
+ACCEPT     tcp  --  anywhere             172.17.0.5           tcp dpt:http-alt
+ACCEPT     tcp  --  anywhere             172.17.0.6           tcp dpt:http-alt
+```
+could have done the script in busybox but did use alpine as base... try to use it to setup up shorewall.
+```
+core@pumpio ~ $ docker ps
+CONTAINER ID        IMAGE               COMMAND                CREATED             STATUS              PORTS                    NAMES
+730a59feae15        alpine              "/bin/sh -c 'while t   4 minutes ago       Up 4 seconds        0.0.0.0:8000->8080/tcp   http8000            
+25fad4028247        alpine              "/bin/sh -c 'while t   4 minutes ago       Up 2 minutes        0.0.0.0:80->8080/tcp     http80              
+6b6ca6647e02        busybox             "/bin/sh -c 'while t   14 minutes ago      Up 14 minutes                                busybox1 
+```
